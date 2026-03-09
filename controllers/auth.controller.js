@@ -1,11 +1,13 @@
-import { login } from "../services/auth.service.js";
+const authService = require("../services/auth.service");
 
-export async function loginController(req, res, next) {
+const loginController = async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    const result = await login({ email, password });
-    res.json(result);
-  } catch (e) {
-    next(e);
+    const result = await authService.login({ email, password });
+    return res.json(result);
+  } catch (err) {
+    return next(err);
   }
-}
+};
+
+module.exports = { loginController };

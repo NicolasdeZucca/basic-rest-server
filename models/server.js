@@ -1,6 +1,7 @@
 const express = require("express")
 const cors = require('cors')
-const users = require('../routes/users');
+const authRoutes = require('../routes/auth.routes');
+const errorHandler = require("../middlewares/error.middleware")
 const { dbConection } = require('../DB/config');
 
 class Server {
@@ -8,18 +9,28 @@ class Server {
     constructor() {
         this.app = express();
         this.port = process.env.PORT
-        this.usersPath = '/api/users'
+        this.authPath = '/api/v1/auth'
 
         //DB conection
-        this.conectDB()
+        // this.conectDB()
 
         //Middlewares
         this.middlewares()
 
         //Routes
         this.routes()
-    }
 
+        //Errors
+        this.errors()
+    }
+    errors(){
+        //Error 404
+        this.app.use((req, res) => {
+            res.status(404).json({ message: "Route not found" });
+        });
+        //Error 500
+        this.app.use(errorHandler);
+    }
     async conectDB () {
         await dbConection()
     }
@@ -35,7 +46,7 @@ class Server {
     }
 
     routes() {
-        this.app.use(this.usersPath, users);
+        this.app.use(this.authPath, authRoutes);
     }
 
     listen() {

@@ -1,9 +1,8 @@
-import prisma from "../config/prisma.js";
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+const prisma = require("../config/prisma");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
-export async function login({ email, password }) {
-    
+const login = async ({ email, password }) => {
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user) {
     const err = new Error("Invalid credentials");
@@ -12,7 +11,6 @@ export async function login({ email, password }) {
   }
 
   const ok = await bcrypt.compare(password, user.passwordHash);
-  
   if (!ok) {
     const err = new Error("Invalid credentials");
     err.statusCode = 401;
@@ -29,4 +27,6 @@ export async function login({ email, password }) {
     accessToken: token,
     user: { id: user.id, email: user.email, role: user.role },
   };
-}
+};
+
+module.exports = { login };
